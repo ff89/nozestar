@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// El navegador nunca accede a Storage: todo pasa por la Cloud Function
+// EditorCSSStorage (Admin SDK, que no está sujeto a estas reglas).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

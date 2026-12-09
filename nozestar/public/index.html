@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOM &amp; CSS Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/shell.css">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/loading.css">
+</head>
+<!-- Se sirve en /app. La pantalla de carga la tapa hasta que todo está listo. -->
+<body>
+  <!-- Pantalla de carga: visible desde el primer pintado (js/core/loading.js) -->
+  <div id="app-loading" class="app-loading" role="status" aria-live="polite" aria-busy="true">
+    <div class="app-loading-box">
+      <span class="app-loading-badge">DCS</span>
+      <span class="app-loading-spinner" aria-hidden="true"></span>
+      <p id="app-loading-text" class="app-loading-text">Checking your session…</p>
+    </div>
+  </div>
+
+  <!-- Armazón: menú de herramientas a la izquierda y la herramienta activa a la derecha -->
+  <div class="app-shell">
+    <aside id="shell-sidebar" class="shell-sidebar">
+      <div class="shell-brand">
+        <span class="shell-badge">DCS</span>
+        <span class="shell-brand-text">
+          <strong>DOM &amp; CSS Studio</strong>
+          <span id="shell-project-name" class="shell-project-name">Untitled project</span>
+        </span>
+      </div>
+
+      <nav id="shell-nav" class="shell-nav" aria-label="Tools"></nav>
+
+      <p class="shell-sidebar-note">
+        Each tool saves its own document when you press Save.
+      </p>
+
+      <div id="shell-session" class="shell-session" hidden>
+        <span id="shell-user" class="shell-user"></span>
+        <button id="shell-signout" class="btn-mini" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="shell-main">
+      <header class="shell-topbar">
+        <div class="shell-tool-title">
+          <button id="shell-menu-toggle" class="btn-mini shell-menu-toggle" type="button"
+                  aria-expanded="true" aria-controls="shell-sidebar">Menu: Hide</button>
+          <div class="shell-tool-text">
+            <h1 id="shell-tool-label">Home</h1>
+            <p id="shell-tool-desc"></p>
+          </div>
+        </div>
+        <div class="shell-topbar-actions">
+          <span id="shell-dirty" class="shell-dirty" hidden>Unsaved changes</span>
+          <button id="shell-save" class="btn btn-primary" type="button" hidden>Save</button>
+        </div>
+      </header>
+
+      <!-- Cada herramienta monta su propio panel aquí dentro -->
+      <div id="tool-root" class="tool-root"></div>
+    </div>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <!-- Si un script no llega a cargar (error de red o de código), la pantalla de
+       carga lo dice en vez de quedarse girando para siempre. -->
+  <script>
+    window.addEventListener('error', function (event) {
+      var overlay = document.getElementById('app-loading');
+      if (!overlay || overlay.hidden || overlay.classList.contains('is-error')) return;
+      var isScript = event.target && event.target.tagName === 'SCRIPT';
+      if (!isScript && !event.error && !event.message) return;
+      console.error('[startup]', event.error || event.message || event.target.src);
+      overlay.classList.add('is-error');
+      document.getElementById('app-loading-text').textContent = 'The studio could not start. Try again in a moment.';
+      var retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'app-loading-retry';
+      retry.textContent = 'Try again';
+      retry.onclick = function () { window.location.reload(); };
+      overlay.querySelector('.app-loading-box').appendChild(retry);
+    }, true);
+  </script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

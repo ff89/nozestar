@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Nadie lee ni escribe Firestore desde el navegador.
+//
+// La única pieza que habla con la base de datos es la Cloud Function
+// (functions/src/index.ts), que usa el Admin SDK y por tanto NO pasa por estas
+// reglas. Ella valida el token de Firebase y aísla cada usuario en
+// users/{uid}/projects/{projectId}/docs/{kind}.
+//
+// Cerrar todo aquí garantiza que, aunque alguien tenga la configuración web
+// del proyecto, no puede saltarse la función para leer datos de otro usuario.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
